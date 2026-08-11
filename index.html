@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SRR - Student Registration System</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="brand-text">
+          <h1>SRR System</h1>
+          <span class="brand-subtitle">Student Registration & Academic Portal</span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button id="exportCsvBtn" class="btn btn-outline">
+          <i class="fa-solid fa-file-csv"></i> Export CSV
+        </button>
+        <button id="openAddModalBtn" class="btn btn-primary">
+          <i class="fa-solid fa-user-plus"></i> Register Student
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="container main-content">
+
+    <!-- Dashboard Stat Cards -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon icon-blue">
+          <i class="fa-solid fa-users"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Total Registered</span>
+          <h3 id="statTotalStudents">0</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-green">
+          <i class="fa-solid fa-user-check"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Active Enrolled</span>
+          <h3 id="statActiveStudents">0</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-purple">
+          <i class="fa-solid fa-book-bookmark"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Available Courses</span>
+          <h3 id="statTotalCourses">5</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-amber">
+          <i class="fa-solid fa-clock"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Latest Registration</span>
+          <h3 id="statLatestReg">--</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters & Controls Bar -->
+    <section class="controls-card">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="searchInput" placeholder="Search by Student Name, ID, or Email...">
+        <button id="clearSearchBtn" class="clear-btn" title="Clear Search">&times;</button>
+      </div>
+
+      <div class="filters-group">
+        <div class="select-wrapper">
+          <i class="fa-solid fa-filter select-icon"></i>
+          <select id="courseFilter">
+            <option value="ALL">All Courses</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Software Engineering">Software Engineering</option>
+            <option value="Data Science">Data Science</option>
+            <option value="Cyber Security">Cyber Security</option>
+          </select>
+        </div>
+
+        <div class="select-wrapper">
+          <i class="fa-solid fa-tag select-icon"></i>
+          <select id="statusFilter">
+            <option value="ALL">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Pending">Pending</option>
+            <option value="Graduated">Graduated</option>
+          </select>
+        </div>
+
+        <button id="resetFiltersBtn" class="btn btn-secondary" title="Reset Filters">
+          <i class="fa-solid fa-arrows-rotate"></i> Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- Student Table Section -->
+    <section class="table-card">
+      <div class="table-header">
+        <h2><i class="fa-solid fa-list-check"></i> Registered Students</h2>
+        <span class="record-count" id="recordCountText">Showing 0 records</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="students-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student Name</th>
+              <th>Course / Department</th>
+              <th>Contact Details</th>
+              <th>Reg. Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody">
+            <!-- Dynamic rows will be inserted here -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state hidden">
+        <i class="fa-solid fa-folder-open empty-icon"></i>
+        <h3>No Student Records Found</h3>
+        <p>Try adjusting your search query or filter settings, or add a new student.</p>
+        <button id="emptyAddBtn" class="btn btn-primary">
+          <i class="fa-solid fa-plus"></i> Add Student Now
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add / Edit Student Modal -->
+  <div id="studentModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle"><i class="fa-solid fa-user-plus"></i> Register New Student</h2>
+        <button id="closeModalBtn" class="modal-close-btn">&times;</button>
+      </div>
+
+      <form id="studentForm" class="modal-body">
+        <input type="hidden" id="studentDbId">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="studentId">Student ID <span class="required">*</span></label>
+            <input type="text" id="studentId" placeholder="e.g. STU-2025-001" required>
+          </div>
+
+          <div class="form-group">
+            <label for="fullName">Full Name <span class="required">*</span></label>
+            <input type="text" id="fullName" placeholder="e.g. Kasun Perera" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address <span class="required">*</span></label>
+            <input type="email" id="email" placeholder="e.g. kasun@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number <span class="required">*</span></label>
+            <input type="tel" id="phone" placeholder="e.g. +94 77 123 4567" required>
+          </div>
+
+          <div class="form-group">
+            <label for="course">Course / Specialization <span class="required">*</span></label>
+            <select id="course" required>
+              <option value="">Select Course</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Software Engineering">Software Engineering</option>
+              <option value="Data Science">Data Science</option>
+              <option value="Cyber Security">Cyber Security</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="gender">Gender <span class="required">*</span></label>
+            <select id="gender" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="regDate">Registration Date <span class="required">*</span></label>
+            <input type="date" id="regDate" required>
+          </div>
+
+          <div class="form-group">
+            <label for="status">Enrollment Status <span class="required">*</span></label>
+            <select id="status" required>
+              <option value="Active">Active</option>
+              <option value="Pending">Pending</option>
+              <option value="Graduated">Graduated</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Save Student
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Student Profile View Modal -->
+  <div id="viewModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-id-card"></i> Student Profile</h2>
+        <button id="closeViewModalBtn" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" id="viewModalBody">
+        <!-- Profile detail inserted dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button id="closeViewModalFooterBtn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast hidden">
+    <i class="fa-solid fa-circle-check toast-icon"></i>
+    <span id="toastMessage">Action completed successfully</span>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>&copy; 2025 SRR - Student Registration System | Lightweight HTML/CSS/JS Application</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
